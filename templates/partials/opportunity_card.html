@@ -1,0 +1,14 @@
+<article class="opportunity-card">
+  <div class="card-topline">
+    <span class="company-avatar">{{ card.company[0]|upper }}</span>
+    <div class="company-meta"><strong>{{ card.company }}</strong><span>{{ card.location }}</span></div>
+    {% if card.match_score is defined %}<span class="match-badge">{{ card.match_score }}% match</span>{% endif %}
+  </div>
+  <h3>{{ card.title }}</h3>
+  <div class="tag-row"><span class="tag tag-type">{{ card.opportunity_type }}</span><span class="tag">{{ card.experience }}</span></div>
+  <p class="skill-line"><strong>Skills:</strong> {{ card.required_skills }}</p>
+  {% if card.match_reason is defined %}<p class="match-reason">{{ card.match_reason }}</p>{% endif %}
+  {% if card.missing_skills is defined and card.missing_skills %}<p class="missing-skills"><strong>To learn:</strong> {{ card.missing_skills|join(', ') }}</p>{% endif %}
+  <div class="card-bottom"><span class="compensation">{{ card.compensation }}</span><a class="text-link" href="{{ url_for('opportunities', q=card.title) }}">View details →</a></div>
+  {% if card.is_demo %}<span class="demo-label">DEMO LISTING · NOT VERIFIED LIVE</span>{% endif %}
+</article>

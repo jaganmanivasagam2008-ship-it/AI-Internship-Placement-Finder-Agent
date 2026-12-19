@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Saved opportunities{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">YOUR SHORTLIST</p><h1>Saved opportunities</h1><p>Keep promising opportunities close while you decide what to apply for.</p></section>
+{% if opportunities %}
+  <div class="opportunity-grid">
+    {% for card in opportunities %}
+      <article class="opportunity-card">
+        <div class="card-topline"><span class="company-avatar">{{ card.company[0]|upper }}</span><div class="company-meta"><strong>{{ card.company }}</strong><span>{{ card.location }}</span></div></div>
+        <h2 class="card-title">{{ card.title }}</h2><div class="tag-row"><span class="tag tag-type">{{ card.opportunity_type }}</span><span class="tag">{{ card.experience }}</span></div>
+        <p class="skill-line"><strong>Skills:</strong> {{ card.required_skills }}</p><div class="detail-row"><span>Pay / stipend</span><strong>{{ card.compensation }}</strong></div>
+        {% if card.is_demo %}<span class="demo-label">DEMO LISTING · NOT VERIFIED LIVE</span>{% endif %}
+        <div class="card-actions"><form method="post" action="{{ url_for('unsave_opportunity', opportunity_id=card.id) }}" data-loading><input type="hidden" name="csrf_token" value="{{ session.csrf_token }}"><button class="button button-outline button-small" type="submit">Remove saved</button></form><a class="button button-primary button-small" href="{{ card.application_url }}" target="_blank" rel="noopener noreferrer">Open application ↗</a></div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state"><span>♡</span><h2>Your saved list is empty</h2><p>Save an opportunity to find it here later.</p><a class="button button-primary" href="{{ url_for('opportunities') }}">Explore opportunities</a></div>
+{% endif %}
+{% endblock %}

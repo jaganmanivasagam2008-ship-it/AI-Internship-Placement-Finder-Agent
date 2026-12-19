@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">YOUR NEXT STEP STARTS HERE</p>
+    <h1>{% if current_student %}Welcome, {{ current_student.name }}{% else %}Find an opportunity that fits you{% endif %}</h1>
+    <p class="lead">Explore internships and entry-level roles, then keep your applications organized in one place.</p>
+    <form class="search-bar" action="{{ url_for('opportunities') }}" method="get" data-loading>
+      <label class="sr-only" for="home-search">Search opportunities</label>
+      <input id="home-search" type="search" name="q" placeholder="Try “Python”, “analyst”, or “remote”">
+      <button class="button button-primary" type="submit">Search opportunities</button>
+    </form>
+  </div>
+  <div class="hero-note">
+    <span class="note-icon">✦</span>
+    <strong>Thoughtful matches, made simple</strong>
+    <p>Recommendations use your profile and explain matching and missing skills.</p>
+  </div>
+</section>
+
+<section class="stats-grid" aria-label="Opportunity summary">
+  <article class="stat-card"><span class="stat-icon green">▦</span><div><span class="stat-label">Available opportunities</span><strong>{{ total }}</strong></div></article>
+  <article class="stat-card"><span class="stat-icon blue">✦</span><div><span class="stat-label">Recommended for you</span><strong>{{ recommended|length if current_student else '—' }}</strong></div></article>
+  <article class="stat-card"><span class="stat-icon violet">♡</span><div><span class="stat-label">Saved opportunities</span><strong>{{ saved_count if current_student else '—' }}</strong></div></article>
+</section>
+
+<div class="section-heading">
+  <div><p class="eyebrow">A GOOD PLACE TO BEGIN</p><h2>{% if current_student %}Recommended for you{% else %}Get started in three steps{% endif %}</h2></div>
+  {% if current_student %}<a class="text-link" href="{{ url_for('opportunities') }}">Browse all →</a>{% endif %}
+</div>
+{% if current_student %}
+  {% if recommended %}
+    <div class="opportunity-grid">
+      {% for opportunity in recommended %}
+        {% set card = opportunity %}
+        {% include "partials/opportunity_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><span>✦</span><h3>Complete your profile to get recommendations</h3><p>Add your skills and preferences to see estimated matches.</p><a class="button button-primary" href="{{ url_for('profile') }}">Complete profile</a></div>
+  {% endif %}
+{% else %}
+  <div class="steps-grid">
+    <a class="step-card" href="{{ url_for('register') }}"><span class="step-number">01</span><h3>Create your account</h3><p>Sign up with your student email and keep your profile private.</p><span class="text-link">Get started →</span></a>
+    <a class="step-card" href="{{ url_for('opportunities') }}"><span class="step-number">02</span><h3>Explore opportunities</h3><p>Filter internships and graduate roles by skills, place, and type.</p><span class="text-link">Browse roles →</span></a>
+    <a class="step-card" href="{{ url_for('register') }}"><span class="step-number">03</span><h3>Track your progress</h3><p>Save interesting roles and update your application status.</p><span class="text-link">Create account →</span></a>
+  </div>
+{% endif %}
+
+<div class="section-heading section-heading-spaced">
+  <div><p class="eyebrow">FRESH IDEAS</p><h2>Recently added</h2></div>
+  <a class="text-link" href="{{ url_for('opportunities') }}">See all opportunities →</a>
+</div>
+<div class="opportunity-grid">
+  {% for opportunity in recent %}
+    {% set card = opportunity %}
+    {% include "partials/opportunity_card.html" %}
+  {% endfor %}
+</div>
+{% endblock %}

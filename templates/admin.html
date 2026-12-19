@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Opportunity management{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">ADMIN AREA</p><h1>Opportunity management</h1><p>Manage demonstration listings. Admin access is protected by a separate administrator account.</p></section>
+{% set editing = editing or {} %}
+<form class="form-card admin-form" method="post" data-loading>
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+  {% if editing.get('id') %}<input type="hidden" name="opportunity_id" value="{{ editing.get('id') }}">{% endif %}
+  <div class="form-section"><h2>{% if editing.get('id') %}Edit opportunity{% else %}Add an opportunity{% endif %}</h2><p>Use a verified destination when publishing a real opportunity.</p></div>
+  <div class="form-grid">
+    <div><label for="company">Company *</label><input id="company" name="company" required value="{{ editing.get('company', '') }}"></div>
+    <div><label for="title">Role title *</label><input id="title" name="title" required value="{{ editing.get('title', '') }}"></div>
+    <div class="field-full"><label for="required_skills">Required skills *</label><input id="required_skills" name="required_skills" required value="{{ editing.get('required_skills', '') }}"></div>
+    <div><label for="location">Location *</label><input id="location" name="location" required value="{{ editing.get('location', '') }}"></div>
+    <div><label for="compensation">Stipend / salary</label><input id="compensation" name="compensation" value="{{ editing.get('compensation', '') }}"></div>
+    <div><label for="opportunity_type">Type *</label><select id="opportunity_type" name="opportunity_type"><option {% if editing.get('opportunity_type') == 'Internship' %}selected{% endif %}>Internship</option><option {% if editing.get('opportunity_type') == 'Full-time Job' %}selected{% endif %}>Full-time Job</option></select></div>
+    <div><label for="experience">Experience</label><input id="experience" name="experience" placeholder="Fresher" value="{{ editing.get('experience', 'Fresher') }}"></div>
+    <div><label for="deadline">Application deadline *</label><input id="deadline" name="deadline" type="date" required value="{{ editing.get('deadline', '') }}"></div>
+    <div class="field-full"><label for="application_url">Application URL *</label><input id="application_url" name="application_url" type="url" required value="{{ editing.get('application_url', '') }}"></div>
+    <div class="field-full"><label for="description">Description</label><textarea id="description" name="description" rows="3">{{ editing.get('description', '') }}</textarea></div>
+  </div>
+  <div class="form-actions"><button class="button button-primary" type="submit">{% if editing.get('id') %}Save changes{% else %}Add opportunity{% endif %}</button>{% if editing.get('id') %}<a class="button button-outline" href="{{ url_for('admin_opportunities') }}">Cancel edit</a>{% endif %}</div>
+</form>
+<div class="section-heading section-heading-spaced"><div><p class="eyebrow">LISTINGS</p><h2>All opportunities <span class="count-pill">{{ opportunities|length }}</span></h2></div></div>
+<div class="admin-list">
+  {% for item in opportunities %}
+    <article class="admin-row"><div><strong>{{ item.title }}</strong><span>{{ item.company }} · {{ item.location }} · {{ item.opportunity_type }}{% if item.is_demo %} · Demo{% endif %}</span></div><div class="admin-actions"><a class="button button-outline button-small" href="{{ url_for('admin_opportunities', edit=item.id) }}">Edit</a><form method="post" action="{{ url_for('delete_opportunity', opportunity_id=item.id) }}" data-confirm="Delete this opportunity? Saved entries and tracker records will also be removed."><input type="hidden" name="csrf_token" value="{{ session.csrf_token }}"><button class="button button-danger button-small" type="submit">Delete</button></form></div></article>
+  {% endfor %}
+</div>
+{% endblock %}

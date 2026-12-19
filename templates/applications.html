@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Application tracker{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">YOUR CAREER PROGRESS</p><h1>Application tracker</h1><p>Update your status as you move through each opportunity. Statuses are for your own tracking.</p></section>
+{% if applications %}
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>Opportunity</th><th>Company</th><th>Type</th><th>Status</th><th>Last updated</th><th>Application</th></tr></thead><tbody>
+  {% for item in applications %}<tr><td><strong>{{ item.title }}</strong>{% if item.is_demo %}<span class="table-demo">Demo listing</span>{% endif %}</td><td>{{ item.company }}</td><td>{{ item.opportunity_type }}</td><td><form class="status-form" method="post" action="{{ url_for('update_application_status', application_id=item.application_id) }}" data-loading><input type="hidden" name="csrf_token" value="{{ session.csrf_token }}"><select name="status" aria-label="Status for {{ item.title }}">{% for status in statuses %}<option {% if item.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select><button class="button button-quiet button-small" type="submit">Update</button></form></td><td>{{ item.updated_at }}</td><td><a href="{{ item.application_url }}" target="_blank" rel="noopener noreferrer">Open ↗</a></td></tr>{% endfor %}
+  </tbody></table></div>
+{% else %}
+  <div class="empty-state"><span>✓</span><h2>Your tracker is ready</h2><p>When you find a role you like, choose “Track application” to add it here.</p><a class="button button-primary" href="{{ url_for('opportunities') }}">Browse opportunities</a></div>
+{% endif %}
+{% endblock %}
