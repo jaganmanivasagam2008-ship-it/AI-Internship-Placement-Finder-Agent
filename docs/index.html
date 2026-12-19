@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A student-friendly demo for finding internships and tracking placement opportunities.">
+  <title>PlacementPath · Internship & Placement Finder</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#dashboard" aria-label="PlacementPath dashboard"><span class="brand-icon">P</span> PlacementPath</a>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" class="nav" aria-label="Main navigation">
+      <button class="nav-link active" data-view="dashboard" type="button">Dashboard</button>
+      <button class="nav-link" data-view="opportunities" type="button">Find opportunities</button>
+      <button class="nav-link" data-view="profile" type="button">Student profile</button>
+      <button class="nav-link" data-view="saved" type="button">Saved <span id="saved-nav-count" class="nav-count">0</span></button>
+      <button class="nav-link" data-view="applications" type="button">Application tracker</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="demo-notice" role="note">
+      <strong>Online demo</strong>
+      Sample roles are fictional. Your profile, saved roles, and tracker stay in this browser only.
+      <a href="https://github.com/jaganmanivasagam2008-ship-it/AI-Internship-Placement-Finder-Agent" target="_blank" rel="noopener noreferrer">Full Flask + SQLite source ↗</a>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <section class="view active" id="view-dashboard">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">YOUR NEXT STEP STARTS HERE</p>
+          <h1 id="welcome-title">Find an opportunity that fits you</h1>
+          <p class="lead">Explore internships and entry-level roles, get clear skill-match estimates, and keep your progress organized.</p>
+          <form id="hero-search" class="hero-search">
+            <label class="sr-only" for="hero-query">Search by role, skill, or location</label>
+            <input id="hero-query" type="search" placeholder="Try Python, analyst, or remote">
+            <button class="button primary" type="submit">Search opportunities</button>
+          </form>
+        </div>
+        <aside class="hero-note">
+          <span class="spark">✦</span>
+          <strong>Simple, explainable matches</strong>
+          <p>See which skills fit a role and what you could learn next.</p>
+          <button class="text-button" type="button" data-go="profile">Set up my profile →</button>
+        </aside>
+      </div>
+
+      <div class="stats">
+        <article class="stat"><span class="stat-icon mint">▦</span><div><span>Available opportunities</span><strong id="total-count">15</strong></div></article>
+        <article class="stat"><span class="stat-icon blue">✦</span><div><span>Recommended for you</span><strong id="recommended-count">—</strong></div></article>
+        <article class="stat"><span class="stat-icon lilac">♡</span><div><span>Saved opportunities</span><strong id="saved-count">0</strong></div></article>
+      </div>
+
+      <div class="section-title">
+        <div><p class="eyebrow">BASED ON YOUR PROFILE</p><h2>Recommended opportunities</h2></div>
+        <button class="text-button" type="button" data-go="opportunities">Browse all →</button>
+      </div>
+      <p class="match-note">Match scores are estimates based on your saved profile, not a guarantee of interview or selection.</p>
+      <div id="recommended-list" class="cards"></div>
+
+      <div class="section-title spaced">
+        <div><p class="eyebrow">A GOOD PLACE TO BEGIN</p><h2>Recently added</h2></div>
+        <button class="text-button" type="button" data-go="opportunities">See all →</button>
+      </div>
+      <div id="recent-list" class="cards"></div>
+    </section>
+
+    <section class="view" id="view-opportunities">
+      <div class="page-heading"><p class="eyebrow">EXPLORE WHAT'S NEXT</p><h1>Find opportunities</h1><p>These are fictional examples for a college project, not verified or live vacancies.</p></div>
+      <form class="filter-panel" id="filters">
+        <div class="filter-grid">
+          <div class="wide"><label for="filter-query">Role or keyword</label><input id="filter-query" type="search" placeholder="Python, analyst, remote"></div>
+          <div><label for="filter-skill">Required skill</label><input id="filter-skill" placeholder="e.g. SQL"></div>
+          <div><label for="filter-location">Location</label><input id="filter-location" placeholder="e.g. Remote"></div>
+          <div><label for="filter-company">Company</label><input id="filter-company" placeholder="Company name"></div>
+          <div><label for="filter-type">Opportunity type</label><select id="filter-type"><option value="">All types</option><option>Internship</option><option>Full-time Job</option></select></div>
+          <div><label for="filter-experience">Experience</label><select id="filter-experience"><option value="">Any level</option><option>Fresher</option><option>0-1 years</option><option>1-3 years</option><option>3+ years</option></select></div>
+        </div>
+        <div class="filter-actions"><button class="button primary" type="submit">Apply filters</button><button class="button secondary" id="clear-filters" type="button">Clear all</button><span id="result-count" class="muted"></span></div>
+      </form>
+      <p class="match-note">Estimated match scores are a simple skills-and-preferences estimate, not a guarantee of selection.</p>
+      <div id="opportunity-list" class="cards"></div>
+    </section>
+
+    <section class="view" id="view-profile">
+      <div class="page-heading"><p class="eyebrow">YOUR DETAILS</p><h1>Student profile</h1><p>In this online preview, details are stored only in this browser. The full Flask project stores profiles in SQLite.</p></div>
+      <form id="profile-form" class="panel">
+        <h2>Education and skills</h2>
+        <div class="form-grid">
+          <div><label for="student-name">Student name</label><input id="student-name" name="name" required minlength="2" placeholder="Your name"></div>
+          <div><label for="college">College name</label><input id="college" name="college" placeholder="Your college"></div>
+          <div><label for="degree">Degree</label><input id="degree" name="degree" placeholder="e.g. B.Tech"></div>
+          <div><label for="department">Department</label><input id="department" name="department" placeholder="e.g. Computer Science"></div>
+          <div><label for="graduation-year">Graduation year</label><input id="graduation-year" name="graduation_year" type="number" min="2000" max="2100" placeholder="2027"></div>
+          <div><label for="experience-level">Experience level</label><select id="experience-level" name="experience_level"><option>Fresher</option><option>0-1 years</option><option>1-3 years</option><option>3+ years</option></select></div>
+          <div class="full"><label for="skills">Technical skills</label><input id="skills" name="skills" placeholder="Python, SQL, HTML (separate with commas)"><small>Enter skills separated by commas.</small></div>
+        </div>
+        <h2 class="subheading">Opportunity preferences</h2>
+        <div class="form-grid">
+          <div><label for="preferred-role">Preferred job role</label><input id="preferred-role" name="preferred_role" placeholder="e.g. Data Analyst"></div>
+          <div><label for="preferred-location">Preferred location</label><input id="preferred-location" name="preferred_location" placeholder="e.g. Bengaluru or Remote"></div>
+          <div><label for="preferred-type">Opportunity type</label><select id="preferred-type" name="preferred_type"><option>Both</option><option>Internship</option><option>Full-time Job</option></select></div>
+        </div>
+        <div class="privacy-note"><strong>Resume upload and admin tools</strong><span>Use the full Flask app locally for private resume uploads and authenticated administrator CRUD. They are intentionally not simulated by this public static preview.</span></div>
+        <div class="form-actions"><button class="button primary" type="submit">Save profile in this browser</button><button class="button secondary" id="clear-profile" type="button">Clear profile</button></div>
+      </form>
+    </section>
+
+    <section class="view" id="view-saved">
+      <div class="page-heading"><p class="eyebrow">YOUR SHORTLIST</p><h1>Saved opportunities</h1><p>Saved roles are available in this browser on this device.</p></div>
+      <div id="saved-list" class="cards"></div>
+    </section>
+
+    <section class="view" id="view-applications">
+      <div class="page-heading"><p class="eyebrow">YOUR CAREER PROGRESS</p><h1>Application tracker</h1><p>Update statuses as you progress. Tracker data is stored in this browser only.</p></div>
+      <div id="application-list"></div>
+    </section>
+  </main>
+  <footer class="footer"><span>PlacementPath · College project demo</span><span>Demo data only · No live vacancies</span></footer>
+</body>
+</html>

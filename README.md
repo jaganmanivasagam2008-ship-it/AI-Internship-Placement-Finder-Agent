@@ -32,9 +32,13 @@ ai-internship-finder/
 │   ├── error.html
 │   └── partials/
 │       └── opportunity_card.html
-└── static/
-    ├── css/style.css
-    └── js/script.js
+├── static/
+│   ├── css/style.css
+│   └── js/script.js
+└── docs/                          # GitHub Pages public demo
+    ├── index.html
+    ├── style.css
+    └── app.js
 ```
 
 The SQLite file and resume uploads are created under `instance/`, outside Flask's public `static/` directory. They are ignored by Git.
@@ -108,6 +112,18 @@ The SQLite file and resume uploads are created under `instance/`, outside Flask'
 
 The Flask debug server is for local development only. Do not expose it to the public internet.
 For an HTTPS deployment, set `COOKIE_SECURE=1` in the environment so browsers only send the session cookie over HTTPS.
+
+## Public demo with GitHub Pages
+
+The `docs/` folder is a static, browser-only showcase that can be served free by GitHub Pages. It supports opportunity search and filters, local profile preferences, estimated matching, saved opportunities, and application tracking. Its data is kept in that visitor's browser using `localStorage`; it is not sent to SQLite or shared between visitors. This preview does **not** provide real student authentication, private resume uploads, or admin CRUD. Use the Flask + SQLite app above for those features and for assessment of the backend.
+
+To publish the static preview, open the repository's **Settings → Pages**, select **Deploy from a branch**, choose branch **main** and folder **/docs**, then save. GitHub will publish it at:
+
+```text
+https://jaganmanivasagam2008-ship-it.github.io/AI-Internship-Placement-Finder-Agent/
+```
+
+The first publish may take a few minutes. Subsequent commits to `docs/` update the page automatically. GitHub Pages is the stable free public preview; it does not host or run Flask.
 
 ## Free online deployment with PythonAnywhere
 
