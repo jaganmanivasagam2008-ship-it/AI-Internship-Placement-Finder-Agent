@@ -109,6 +109,78 @@ The SQLite file and resume uploads are created under `instance/`, outside Flask'
 The Flask debug server is for local development only. Do not expose it to the public internet.
 For an HTTPS deployment, set `COOKIE_SECURE=1` in the environment so browsers only send the session cookie over HTTPS.
 
+## Free online deployment with PythonAnywhere
+
+The project is compatible with PythonAnywhere's free web-app option and keeps the existing SQLite database and private resume files under the app's `instance/` folder. This folder is on the account filesystem, not the public `static/` folder. Free accounts have service and resource limits; check the provider's current plan details. Never commit your `.env` or database.
+
+> I cannot create a hosting account or accept provider terms for you. Complete the account setup yourself; after your web app is created, its public URL is `https://YOUR-PYTHONANYWHERE-USERNAME.pythonanywhere.com`.
+
+1. Create/sign in to a PythonAnywhere account and create a **Flask** web app using the free option, if available for your account.
+2. In a PythonAnywhere Bash console, clone this repository and make a virtual environment:
+
+   ```bash
+   cd ~
+   git clone https://github.com/jaganmanivasagam2008-ship-it/AI-Internship-Placement-Finder-Agent.git
+   cd AI-Internship-Placement-Finder-Agent
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+3. Generate a secret, then save it in a `.env` file in the project directory. Keep the output private:
+
+   ```bash
+   python -c "import secrets; print(secrets.token_hex(32))"
+   nano .env
+   ```
+
+   Put these lines in `.env`, replacing the secret with the generated value:
+
+   ```text
+   SECRET_KEY=PASTE_YOUR_RANDOM_SECRET_HERE
+   FLASK_DEBUG=0
+   COOKIE_SECURE=1
+   ```
+
+   Save and exit the editor. The repository's `.gitignore` excludes `.env`.
+
+4. Initialize the database and (optionally) create the administrator in the same activated virtual environment:
+
+   ```bash
+   python -m flask --app app init-db
+   python -m flask --app app create-admin
+   ```
+
+   The database file is `instance/placement_finder.sqlite3`; uploaded resumes are in `instance/uploads/`.
+
+5. In the PythonAnywhere **Web** tab, set the source code and working directory to:
+
+   ```text
+   /home/YOUR-PYTHONANYWHERE-USERNAME/AI-Internship-Placement-Finder-Agent
+   ```
+
+   Set the virtualenv path to:
+
+   ```text
+   /home/YOUR-PYTHONANYWHERE-USERNAME/AI-Internship-Placement-Finder-Agent/.venv
+   ```
+
+6. Open the WSGI configuration file linked from that Web tab. Replace its contents with the following, changing the username:
+
+   ```python
+   import sys
+
+   project_home = "/home/YOUR-PYTHONANYWHERE-USERNAME/AI-Internship-Placement-Finder-Agent"
+   if project_home not in sys.path:
+       sys.path.insert(0, project_home)
+
+   from wsgi import application
+   ```
+
+7. Click **Reload** in the Web tab and visit `https://YOUR-PYTHONANYWHERE-USERNAME.pythonanywhere.com`.
+
+For code updates later, use `git pull` from the project directory, activate `.venv`, install any changed requirements, and click **Reload**. Do not delete the `instance/` directory: it contains the SQLite database and uploaded files.
+
 ## Feature walkthrough / testing checklist
 
 1. **Dashboard:** See the total listing count, recently added demo opportunities, and the clear demo-data notice.
